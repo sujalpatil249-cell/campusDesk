@@ -1,0 +1,4 @@
+{% extends "index.html" %}
+{% set title = "Orders" %}
+{% block head %}<th>ID</th><th>Date</th><th>Customer</th><th>Food</th><th>Qty</th><th>Total</th><th>Status</th>{% endblock %}
+{% block row %}<td>{{ r.id }}</td><td>{{ r.created }}</td><td>{{ r.customer }}</td><td>{{ r.food }}</td><td>{{ r.quantity }}</td><td>₹{{ r.total }}</td><td><span class="badge text-bg-info">{{ r.status }}</span></td>{% endblock %}

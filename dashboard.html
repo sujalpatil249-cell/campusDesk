@@ -1,45 +1,34 @@
 {% extends "index.html" %}
 {% block content %}
-<h1 class="mb-4">Dashboard</h1>
-<div class="row g-3 mb-3">
-  {% for label, value in [('Total students', total),
-       ('Departments with students', dept_data|select|list|length),
-       ('Semesters with students', sem_data|select|list|length)] %}
-  <div class="col-md-4"><div class="panel">
-    <div class="display-5 fw-bold count" data-to="{{ value }}">{{ value }}</div>{{ label }}
+<h2 class="grad mb-3">Analytics Dashboard</h2>
+<div class="row g-3 mb-4">
+{% for k,v in stats.items() %}
+  <div class="col-6 col-lg"><div class="glass lift p-3 text-center">
+    <div class="small">{{ k }}</div><div class="fs-2 grad count" data-v="{{ v }}">{{ v }}</div>
   </div></div>
-  {% endfor %}
+{% endfor %}
 </div>
-<div class="row g-3">
-  <div class="col-lg-7"><div class="panel"><h3 class="h5">Students by department</h3><canvas id="dept"></canvas></div></div>
-  <div class="col-lg-5"><div class="panel"><h3 class="h5">Department share</h3><canvas id="share"></canvas></div></div>
-  <div class="col-lg-7"><div class="panel"><h3 class="h5">Students by semester</h3><canvas id="sem"></canvas></div></div>
-  <div class="col-lg-5"><div class="panel"><h3 class="h5">Semester statistics</h3>
-    <table class="table table-sm"><tr><th>Semester</th><th>Students</th><th>Share</th></tr>
-    {% for n in sem_data %}
-      <tr><td>{{ loop.index }}</td><td>{{ n }}</td><td>{{ (100*n/total)|round(1) if total else 0 }}%</td></tr>
-    {% endfor %}
-    </table></div></div>
+<div class="row g-4">
+{% for c in charts %}
+  <div class="col-lg-6"><div class="glass p-3"><h5>{{ c[0] }}</h5>
+    <div style="height:280px"><canvas id="c{{ loop.index0 }}"></canvas></div></div></div>
+{% endfor %}
 </div>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-const depts = {{ DEPTS|tojson }};
-const colors = ['#1b1f4b','#f4a800','#0f8b7a','#d9486e','#4d7cfe','#8a63d2'];
-const draw = (id, type, labels, data, color) => new Chart(document.getElementById(id), {
-  type, data: {labels, datasets: [{label: 'Students', data, backgroundColor: color,
-    borderColor: type === 'line' ? '#0f8b7a' : '#fff', tension: .35}]},
-  options: {plugins: {legend: {display: type === 'doughnut'}},
-    scales: type === 'doughnut' ? {} : {y: {beginAtZero: true, ticks: {precision: 0}}}}
-});
-draw('dept', 'bar', depts, {{ dept_data|tojson }}, colors);
-draw('share', 'doughnut', depts, {{ dept_data|tojson }}, colors);
-draw('sem', 'line', [1,2,3,4,5,6,7,8].map(n => 'Sem ' + n), {{ sem_data|tojson }}, '#0f8b7a');
+Chart.defaults.color = '#ddd';
+{{ charts|tojson }}.forEach(([title, type, labels, data], i) => new Chart(document.getElementById('c' + i), {
+  type, data: {labels, datasets: [{label: title, data, tension: .4, fill: true, borderColor: '#ff8a3d',
+    backgroundColor: type === 'line' ? '#ff8a3d33' : ['#ff8a3d', '#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0']}]},
+  options: {maintainAspectRatio: false, animation: {duration: 1600},
+    plugins: {legend: {display: type === 'doughnut'}}}
+}));
 document.querySelectorAll('.count').forEach(el => {
-  let n = 0; const to = +el.dataset.to, step = Math.max(1, Math.ceil(to/30));
-  const tick = () => { n = Math.min(to, n + step); el.textContent = n; if (n < to) requestAnimationFrame(tick); };
-  tick();
+  const end = +el.dataset.v; let n = 0;
+  const step = () => { n = Math.min(end, n + end / 50); el.textContent = Math.round(n).toLocaleString(); if (n < end) requestAnimationFrame(step); };
+  step();
 });
 </script>
 {% endblock %}
