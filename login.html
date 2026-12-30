@@ -1,0 +1,15 @@
+{% extends "index.html" %}
+{% block content %}
+<section class="hero d-flex align-items-center justify-content-center p-3">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <form method="post" class="panel hero-text text-dark col-12 col-sm-8 col-md-5 col-lg-4">
+    <h2 class="mb-3">Log in</h2>
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label class="form-label" for="u">Username</label>
+    <input class="form-control mb-3" id="u" name="username" required autofocus>
+    <label class="form-label" for="p">Password</label>
+    <input class="form-control mb-3" id="p" type="password" name="password" required>
+    <button class="btn btn-primary w-100">Log in</button>
+  </form>
+</section>
+{% endblock %}

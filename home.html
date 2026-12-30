@@ -1,0 +1,12 @@
+{% extends "index.html" %}
+{% block content %}
+<section class="hero d-flex align-items-center p-4 p-md-5">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="hero-text col-md-7">
+    <h1 class="display-4 fw-bold">Every student record, in one place</h1>
+    <p class="lead">Search by name or USN, filter by department and semester, and see enrolment at a glance.</p>
+    <a class="btn btn-warning btn-lg" href="{{ url_for('dashboard' if session.user else 'login') }}">
+      {{ 'Open dashboard' if session.user else 'Log in' }}</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "index.html" %}
+{% block content %}
+<h1 class="mb-4">Dashboard</h1>
+<div class="row g-3 mb-3">
+  {% for label, value in [('Total students', total),
+       ('Departments with students', dept_data|select|list|length),
+       ('Semesters with students', sem_data|select|list|length)] %}
+  <div class="col-md-4"><div class="panel">
+    <div class="display-5 fw-bold count" data-to="{{ value }}">{{ value }}</div>{{ label }}
+  </div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="panel"><h3 class="h5">Students by department</h3><canvas id="dept"></canvas></div></div>
+  <div class="col-lg-5"><div class="panel"><h3 class="h5">Department share</h3><canvas id="share"></canvas></div></div>
+  <div class="col-lg-7"><div class="panel"><h3 class="h5">Students by semester</h3><canvas id="sem"></canvas></div></div>
+  <div class="col-lg-5"><div class="panel"><h3 class="h5">Semester statistics</h3>
+    <table class="table table-sm"><tr><th>Semester</th><th>Students</th><th>Share</th></tr>
+    {% for n in sem_data %}
+      <tr><td>{{ loop.index }}</td><td>{{ n }}</td><td>{{ (100*n/total)|round(1) if total else 0 }}%</td></tr>
+    {% endfor %}
+    </table></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const depts = {{ DEPTS|tojson }};
+const colors = ['#1b1f4b','#f4a800','#0f8b7a','#d9486e','#4d7cfe','#8a63d2'];
+const draw = (id, type, labels, data, color) => new Chart(document.getElementById(id), {
+  type, data: {labels, datasets: [{label: 'Students', data, backgroundColor: color,
+    borderColor: type === 'line' ? '#0f8b7a' : '#fff', tension: .35}]},
+  options: {plugins: {legend: {display: type === 'doughnut'}},
+    scales: type === 'doughnut' ? {} : {y: {beginAtZero: true, ticks: {precision: 0}}}}
+});
+draw('dept', 'bar', depts, {{ dept_data|tojson }}, colors);
+draw('share', 'doughnut', depts, {{ dept_data|tojson }}, colors);
+draw('sem', 'line', [1,2,3,4,5,6,7,8].map(n => 'Sem ' + n), {{ sem_data|tojson }}, '#0f8b7a');
+document.querySelectorAll('.count').forEach(el => {
+  let n = 0; const to = +el.dataset.to, step = Math.max(1, Math.ceil(to/30));
+  const tick = () => { n = Math.min(to, n + step); el.textContent = n; if (n < to) requestAnimationFrame(tick); };
+  tick();
+});
+</script>
+{% endblock %}
